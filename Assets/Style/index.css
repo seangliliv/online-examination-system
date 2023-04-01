@@ -1,0 +1,269 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+html {
+    scroll-behavior: smooth;
+}
+.h2__title{
+    font-size: 36px;
+    margin-bottom: 100px;
+}
+.h3__text{
+    font-size: 34;
+}
+.h4__text{
+    font-size: 32px;
+} 
+.h5__title{
+    font-size: 30px;
+}
+.h5__text{
+    font-size: 28px;;
+}
+.h6__text{
+    font-size: 26px;
+}
+p{
+    font-size: 24px;
+}
+:root{
+
+    --primary:#4e73df;
+    --blue:#4e73df;
+    --dark-blue:#1e1b61;
+    --indigo:#6610f2;
+    --blue:#4e73df;
+    --indigo:#6610f2;
+
+    --color-bg1:#0c41a2;
+    --color-bg2:#596CFF;
+    --color-light:#fff;
+    --color-secondary:#919bad;
+    --color-secondary2:#b3bac6;
+    --color-secodary3: #E3E3E3;
+
+
+    /* ====font */
+     
+    /* ===spacing== */
+}
+/* ===section1== */
+a{
+    text-decoration: none;
+}
+ 
+.section1 h4{
+    text-align: center;
+}
+
+.circle1{
+    position: absolute;
+    top: 90%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    text-align: center;
+    line-height: 100px;
+    font-size: 50px;
+    overflow: hidden;
+
+}
+.circle1 .fas{
+    margin: 0;
+    padding: 0;
+    animation: animate 1s linear infinite;
+}
+@keyframes animate {
+    0%{
+        transform :translateY(-50px);
+        text-shadow:0 50px 0 #000 ;
+    }
+    20%{
+        transform :translateY( 0px);
+        text-shadow:0 10px 0 #000 ;
+    }
+    40%{
+        transform :translateY(0px);
+        text-shadow:0 -10px 0 #000 ;
+    }
+    60%{
+        transform :translateY(0px);
+        text-shadow:0 0px 0 #000 ;
+    }
+    100%{
+        transform :translateY(100px);
+        text-shadow:0 -50px 0 #000 ;
+    }
+}
+/* .circle::before{
+    content: 'SCROLL DOWN';
+    position: absolute;
+    color: #000;
+    font-size: 10px;
+    text-align: center;
+    left: 12px;
+} */
+/* end section1== */
+
+/* ===section2== */
+.main__section2{
+    margin-top: 200px;
+} 
+ 
+ lord-icon{ 
+    width:250px;
+    height:250px;
+    margin-left: 80px;
+ }
+ 
+/* ===end section2== */
+
+/* ==section3== */
+.main__section3{
+    margin-top: 200px;
+}
+.facility-items {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.bg-facility {
+    background-color: var(--color-secodary3);
+    padding: 30px;
+}
+    /* .facility-items .left-item{
+        padding: 26vh 5vh;
+    } */
+.facility-items .right-item {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.faci-item {
+    background-color: var(--color-bg1);
+    padding: 30px;
+    border-radius: 10px 20px;
+    color: var(--color-light);
+    box-shadow: rgb(38, 57, 77) 0px 20px 30px -10px;
+}
+
+.facility-name {
+    font-weight: 500;
+}
+
+.facility-content {
+    font-size: 13px;
+}
+/* ===end section3=== */
+/* ===section4== */
+.main__section4{
+    margin-top: 250px;
+}
+ 
+.stepper .line {
+    width: 2px;
+    height: 50px;
+    background-color: lightgrey !important;
+}
+.stepper .lead {
+    font-size: 24px;
+}
+.rounded-circle{
+    padding: 30px;
+}
+
+/* ===end section4=== */
+
+/* ===section5== */
+.section3{
+    margin-top: 10rem;
+}
+/* Slideshow container */
+.slideshow-container {
+    position: relative;
+    background: #f1f1f1f1;
+  }
+  
+  /* Slides */
+  .mySlides {
+    display: none;
+    padding: 80px;
+    text-align: center;
+  }
+  
+  /* Next & previous buttons */
+  .prev, .next {
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    width: auto;
+    margin-top: -30px;
+    padding: 16px;
+    color: #888;
+    font-weight: bold;
+    font-size: 20px;
+    border-radius: 0 3px 3px 0;
+    user-select: none;
+  }
+  
+  /* Position the "next button" to the right */
+  .next {
+    position: absolute;
+    right: 0;
+    border-radius: 3px 0 0 3px;
+  }
+  
+  /* On hover, add a black background color with a little bit see-through */
+  .prev:hover, .next:hover {
+    background-color: rgba(0,0,0,0.8);
+    color: white;
+  }
+  
+  /* The dot/bullet/indicator container */
+  .dot-container {
+      text-align: center;
+      /* padding: 20px; */
+      /* background: #ddd; */
+  }
+  
+  /* The dots/bullets/indicators */
+  .dot {
+    cursor: pointer;
+    height: 15px;
+    width: 15px;
+    margin: 0 2px;
+    background-color: #bbb;
+    border-radius: 50%;
+    display: inline-block;
+    transition: background-color 0.6s ease;
+  }
+  
+  /* Add a background color to the active dot/circle */
+  .active, .dot:hover {
+    background-color: #717171;
+  }
+  
+  /* Add a blue color to the author */
+.author{
+    text-align: center;
+    /* margin-left: 50%; */
+}
+		
+/* ==end section5== */
+
+/* ==section5== */
+/* .content-img2 img{
+    width: 400px;
+    height: 100%;
+} */
+/* ===end section5== */
+@media screen and (min-width:800px) {
+   
+    
+}

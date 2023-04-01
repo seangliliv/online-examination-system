@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Lobster&family=Moul&family=Playfair+Display+SC:wght@900&family=Righteous&family=Unbounded:wght@800&display=swap');
+.wrapper{
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    padding: 0 10%;
+    overflow: hidden;
+}
+.ban{
+    width: 50%;
+
+}
+
+.ban button{
+    float: left;
+}
+
+.topline{
+    display: block;
+    position: relative;
+    font-size: 25px;
+    letter-spacing: 4px;
+    color: rgb(35, 2, 247);
+    top: 150px;
+}
+
+.name{
+    display: block;
+    font-size: 12rem;
+    margin-top: 200px;
+    color: rgb(30, 147, 230);
+    font-family: 'Lobster', cursive;
+    font-family: 'Moul', cursive;
+    font-family: 'Playfair Display SC', serif;
+    font-family: 'Righteous', cursive;
+    font-family: 'Unbounded', cursive;
+}
+
+ 
+.imgbox{
+    position: relative;
+    z-index: 1;
+}
+
+.imgbox img{
+    position: relative;
+    width: 400px;
+    height: 400px;
+    left: 80rem;
+    top: -350px;
+}
+/* @keyframes animateUser{
+    50%{
+        right:10px;
+        top:-300px;
+    }
+} */
+/* .imagedata:hover .imgbox{
+    transform :translateX(-10px);
+} */
+.pattern::before{
+    position: absolute;
+    content: '';
+    height: 400px;
+    width: 400px;
+    border-radius: 50%;
+    right: 150px;
+    top: 80px;
+    background: linear-gradient(45deg,#2b58fc,rgb(76, 149, 222));
+    animation: object1 8s linear infinite;
+}
+@keyframes object1{
+    50%{
+        right:15%;
+        top:15%;
+    }
+}
+.pattern::after{
+    position: absolute;
+    content: '';
+    height: 300px;
+    width: 300px;
+    border-radius: 50%;
+    right: 20rem;
+    top: 80px;
+    background: linear-gradient(45deg,#2b58fc,rgb(76, 149, 222));
+    animation: object2 9s linear infinite;
+}
+@keyframes object2{
+    50%{
+        right:5%;
+        top:14%;
+    }
+}
+.fucusText{
+    position: absolute;
+    content: '';
+    font-size: 90px;
+    font-weight: 600;
+    color: #fff;
+    border-radius: 50%;
+    right: 20rem;
+    top: 140px;
+    animation: fucus 16s linear infinite;
+
+}
+@keyframes fucus{
+    50%{
+        transform :translateY(10px);
+        top: 15%;
+    }
+}
+
+ 
+.btn1 {
+    background-color: #3b3bea;
+    color: rgb(255, 255, 255);
+    padding: 1em 1.5em;
+    border-radius: 100px;
+}
+
+.btn1:hover {
+    background-color: #16167091;
+}
+.ghost {
+    background: none;
+    border: 2px solid #9AD5D6;
+    padding: 1em 1.5em;
+    border-radius: 100px;
+    color: rgb(0, 0, 0);
+}
+
+.ghost:hover {
+    background-color: #cc8c2d;
+}
+
+.circle-two {
+    position: absolute;
+    top: 0;
+    left: -50px;
+    user-select: none;
+    z-index: -1;
+}
+
+@media screen and (max-width:768px){
+   .name{
+    font-size: 5rem;
+   } 
+   .pattern::before{
+    height: 250px;
+    width: 250px;
+    
+    
+}
+    .pattern::after{
+    height: 200px;
+    width: 200px;
+}
+
+}

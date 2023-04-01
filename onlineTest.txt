@@ -1,0 +1,37 @@
+===admin login
+tbl_admin_login(id,username,password)
+
+===teacher 
+-login
+tbl_teacher_login(id,username,password)
+-register
+tbl_teacher_register(id,username,password,confirm_password)
+
++Courses
+-add Courses
+tbl_addcourse(id,exam_title,courses,description) and have action btn
+-manage Courses
+show courses lists and status btn update and delete courses
+
++exam_title
+-add exam session1
+select_course,exam_time_limit,question_limit_display,exam_title,exam_description
+
+-manage exam
+show exam_title,course,description,time_limit,display_limit and action btn manage and delete
+
+-add exam question
+onclick btn manage show all add exam session1 
+.add question btn
+input question
+input word for choices (options a,b,c,d and correct answer)
+
++manage examinee
+===student 
+-login
+tbl_student_login(id,username,password)
+-register
+tbl_teacher_register(id,username,password,confirm_password)
+
++get course
+tbl_get_course(id,full_name,birthday,gender,courser,year_level,email,password)
