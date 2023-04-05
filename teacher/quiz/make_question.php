@@ -8,15 +8,24 @@
                       <input value="<?php echo $_SESSION['id'];?>" type="hidden" name="teacher_id" required>
                 </div>
 
-                <label for="question">Make question</label><br>
+                <h3 class="text-center" for="question">Make Question</h3><br>
                 <hr>
                 <div class="options-container">
                     <div class="form-group">
                        
                     <?php
                         for($i = 0 ; $i < $_SESSION['question_limit']; $i++){
-                                            echo 'Question'.($i+1);
-                                            echo '  <input type="text" class="input" placeholder="Enter your Question" name="question[]" required>';
+                                            echo '
+                                                     
+                                                        <div class="question d-flex justify-content-between"
+                                                            <h5>Question '.($i+1).'</h5>
+                                                            <h6>Score: <input class="py-2" type="number" style="width:5rem;" name="score" required></h6>
+                                                        </div>' .'
+                                                     
+                                                    <div class="form-group">
+                                                                <textarea class="form-control" type="text" name="question[]"
+                                                                placeholder="Enter your question" rows="3" required></textarea>
+                                                    </div>';
                                             echo '<br/><br/>';
                         }
                     ?>
@@ -32,12 +41,14 @@
 if (isset($_POST['addquestion'])){
     $exam_id = $_POST['exam_id'];
     $teacher_id= $_POST['teacher_id'];
+    $score=$_POST['score'];
     
       for($i = 0 ;$_SESSION['question_limit'] > $i; $i++){
         $question = $_POST['question'][$i];
-        $mysql = "INSERT INTO tbl_question (question_id, exam_id, teacher_id, question_text) VALUES (NULL,'$exam_id','$teacher_id','$question');";
-        $result = (mysqli_query($conn,$mysql));
+        $sql = "INSERT INTO tbl_question (question_id, exam_id, teacher_id, question_text,score) VALUES (NULL,'$exam_id','$teacher_id','$question','$score');";
+        $result = (mysqli_query($conn,$sql));
         if($result==true){
+             
             echo"
               <script>
                   Swal.fire({
@@ -49,6 +60,7 @@ if (isset($_POST['addquestion'])){
                   });
               </script>
               ";
+            
              
         }
         

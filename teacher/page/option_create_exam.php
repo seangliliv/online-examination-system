@@ -52,9 +52,9 @@
 <?php
 $exam_id = $_GET['exam_id'];
 $sql = "SELECT question_limit FROM tbl_addexam WHERE exam_id = '$exam_id'";
-$result = $conn->query($sql); // get value from DB table
-$row = $result->fetch_array();//need frtch_array to use array
-$exam_limited = $row['question_limit'];
+$quary = $conn->query($sql);
+$data = $quary->fetch_array(); 
+$exam_limited = $data['question_limit'];
 // echo '<script>alert('.$exam_limited.');</script>';
 $_SESSION['question_limit'] = $exam_limited;
  

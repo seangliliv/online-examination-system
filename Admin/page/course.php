@@ -87,12 +87,14 @@ if (isset($_POST['addcoursebtn'])) {
                         $query=mysqli_query($conn,$sql);
                         if ($query->num_rows > 0) {
                         while($data=mysqli_fetch_array($query)){
+                            $_SESSION['course_id'] = $data['course_id'];
+                            $_SESSION['course_name'] = $data['course_name'];
+                            $_SESSION['course_time_create'] = $data['course_time_create'];
                             echo "<tr>
                             <td>$data[course_id]</td>
                             <td>$data[course_name]</td>
                             <td>$data[course_time_create]</td>
-                            <td>$data[course_code]</td>
-                            
+                 
                             <td>
                             <button class='btn btn-primary' data-bs-toggle='modal' data-bs-target='#modal_update'>Update</button>
                              

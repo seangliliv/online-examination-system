@@ -5,44 +5,83 @@
             
             <form action="make_multiple.php" method="post">
                 <div class="form-group">
-                      <input value="<?php echo $_SESSION['exam_id'];?>" type="hidden" name="exam_id" required="">
+ 
+                      <input value="<?php echo $_SESSION['exam_id'];?>" type="hidden" name="exam_id" required>
+                      <input value="<?php echo $_SESSION['id'];?>" type="hidden" name="teacher_id" required>
                 </div>
                 
-                <label for="question">Make multiple choose</label><br>
+                <h3 class="text-center" for="question">Make multiple choose</h3><br>
                 <hr>
                 <?php
                 // echo '<script>alert('.$_SESSION['question_limit'].');</script>';
                 for($i = 0 ; $i < $_SESSION['question_limit']; $i++){
-                        echo 'Question'.($i+1);
-                        echo '  <input type="text" class="input" placeholder="Enter your Question" name="question[]" required>';
-                        echo '<br/>';
-                        for ($j = 0 ; $j <4; $j++){
-                        echo '  <div class="form-group">
-                                    <label for="">Option:</label>
-                                    <input type="text" name="option1" placeholder="Option" required>
+                        echo '
+                        <div class="question d-flex justify-content-between">
+                                                            <h5>Question '.($i+1).'</h5>
+                                                            <h6>Score: 
+                                                            <input class="py-2" type="number" style="width:5rem;" name="score[]" required>
+                                                            </h6>
+                        </div>' .'
+                                <div class="form-group">
+                                    <textarea class="form-control" type="text" name="question[]"
+                                    placeholder="Enter your question" rows="2" required></textarea>
                                 </div>';
-                        }
-                        echo '<hr>';
+                        echo '<br>';
+                         
+                        echo '  <div class="form-group d-flex mt-3">
+                                    <lable>Option1:</lable>
+                                    <input class="form-control"  type="text" name="option_1[]" placeholder="Option" required ><br>
+                                </div>
+                                
+                                <div class="form-group d-flex mt-3">
+                                    <lable>Option2:</lable>
+                                    <input class="form-control"  type="text" name="option_2[]" placeholder="Option" required ><br>
+                                </div>
 
+                                <div class="form-group d-flex mt-3">
+                                    <lable>Option3: </lable>
+                                    <input class="form-control"  type="text" name="option_3[]" placeholder="Option" required ><br>
+                                </div>
+
+                                <div class="form-group d-flex mt-3">
+                                    <lable>Option4:</lable>
+                                    <input class="form-control"  type="text" name="option_4[]" placeholder="Option" required ><br>
+                                </div>
+                                ';
+                        
+                        
+                        echo '<div class="form-group d-flex mt-3">
+                                <lable>Answer: </lable>
+                                <input class="form-control" type="text" name="is_correct[]" placeholder="Correct Answer" required>
+                            </div>';
+                        echo '<hr>';
+                        
                     }
                 ?>
-                <input type="button" value="Add Option" class="btn add-option">
-                <hr>
+               
                 <button name="addmultiple" class="btn btn-primary" type="submit">Add Now</button>
             </form>  
         </div>
-     
 </section>
 
 <?php
+ 
 if(isset($_POST['addmultiple'])){
     $exam_id = $_POST['exam_id'];
     $teacher_id= $_POST['teacher_id'];
     
       for($i = 0 ;$_SESSION['question_limit'] > $i; $i++){
-        $question = $_POST['question'][$i];
-        $mysql = "INSERT INTO tbl_question (question_id, exam_id, teacher_id, question_text) VALUES (NULL,'$exam_id','$teacher_id','$question');";
-        $result = (mysqli_query($conn,$mysql));
+        $multi_question = $_POST['question'][$i];
+        $option_1 = $_POST['option_1'][$i];
+        $option_2 = $_POST['option_2'][$i];
+        $option_3 = $_POST['option_3'][$i];
+        $option_4 = $_POST['option_4'][$i];
+        $is_correct = $_POST['is_correct'][$i];
+        $score=$_POST['score'][$i];
+        $sql = "INSERT INTO tbl_multiple (multi_question_id,exam_id,multiple_question
+        ,option_1,option_2,option_3,option_4,correct_answer, teacher_id,score) VALUES
+        (Null,'$exam_id','$multi_question','$option_1','$option_2','$option_3','$option_4','$is_correct','$teacher_id','$score' );";
+        $result = mysqli_query($conn,$sql);
         if($result==true){
             echo"
               <script>

@@ -4,39 +4,78 @@
 
             <form action="../../teacher/quiz/make_truefalse.php" method="post">
                 <div class="form-group">
-                      <input value="<?php echo $_SESSION['exam_id'];?>" type="hidden" name="exam_id" required="">
+                      <input value="<?php echo $_SESSION['exam_id'];?>" type="hidden" name="exam_id" required>
+                      <input value="<?php echo $_SESSION['id'];?>" type="hidden" name="teacher_id" required>
                 </div>
 
-                <label for="question">Make True or False question: </label><br>
+                <h3 class="text-center" for="question">Make True or False question</h3><br>
                 <hr>
                 <?php
                 // echo '<script>alert('.$_SESSION['question_limit'].');</script>';
                         for($i = 0 ; $i < $_SESSION['question_limit']; $i++){
-                                            echo 'Question'.($i+1);
-                                            echo '  <input type="text" class="input" placeholder="Enter your Question" name="question[]">';
-                                            echo '<br/>';
-                                            echo '  <div class="form-group">
-                                                        <label for="">True:</label>
-                                                        <input type="text" name="true" placeholder="True option">
+                                            echo  '<div class="question d-flex justify-content-between"
+                                                            <h5>Question '.($i+1).'</h5>
+                                                            <h6>Score: <input class="py-2" type="number" style="width:5rem;" name="score[]" required></h6>
+                                                        </div>' .'
+                                                     
+                                                    <div class="form-group">
+                                                                <textarea class="form-control" type="text" name="question[]"
+                                                                placeholder="Enter your question" rows="3" required></textarea>
+                                                    </div>';
+                                            echo '<br>';
+                                            echo '  <div class="form-group d-flex mt-3">
+                                                        <label for="">Option1:</label>
+                                                        <input class="form-control" type="text" name="option1[]" placeholder="True option">
                                                     </div>
                                                     
-                                                    <div class="form-group">
-                                                        <label for="">False:</label>
-                                                        <input type="text" name="true" placeholder="false option">
+                                                    <div class="form-group d-flex mt-3">
+                                                        <label for="">Option2:</label>
+                                                        <input class="form-control" type="text" name="option2[]" placeholder="false option">
                                                     </div>
                                                     ';
+                                            echo '<div class="form-group d-flex mt-3">
+                                                        <lable>Answer: </lable>
+                                                        <input class="form-control" type="text" name="is_correct[]" placeholder="Correct Answer" required>
+                                                    </div>';
                                             echo '<hr>';
                         }
                 ?>
-                <input type="button" value="Add Option" class="btn add-option">
-                <hr>
-                <button class="btn btn-primary" type="submit">Add Now</button>
+                 
+                <button name="addtruefasle" class="btn btn-primary" type="submit">Add Now</button>
             </form>  
         </div>
      
 </section>
 
 <?php
-if(isset($_POST['addqiuz'])){
+if(isset($_POST['addtruefasle'])){
+    $exam_id = $_POST['exam_id'];
+    $teacher_id= $_POST['teacher_id'];
+    
+      for($i = 0 ;$_SESSION['question_limit'] > $i; $i++){
+        $true_false_question = $_POST['question'][$i];
+        $option_1 = $_POST['option1'][$i];
+        $option_2 = $_POST['option2'][$i];
+        $is_correct = $_POST['is_correct'][$i];
+        $score=$_POST['score'][$i];
+        $sql = "INSERT INTO tbl_true_fasle(true_false_id,exam_id,true_false_question
+        ,option_1,option_2,correct_answer, teacher_id,score) VALUES
+        (Null,'$exam_id','$true_false_question','$option_1','$option_2','$is_correct','$teacher_id','$score' );";
+        $result = mysqli_query($conn,$sql);
+        if($result==true){
+            echo"
+              <script>
+                  Swal.fire({
+                  title: 'Done!',
+                  text: 'Successfully added course',
+                  icon: 'success',
+                  confirmButtonColor: '#3085d6',
+                  confirmButtonText: 'OK'
+                  });
+              </script>
+              ";
+            
+        }
+    }
 }
 ?>

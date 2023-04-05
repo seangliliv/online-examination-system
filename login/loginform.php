@@ -67,7 +67,7 @@ if (isset($_POST['loginbtn'])) {
     <!-- ====login form== -->
 
     <div class="login-box" style="margin-top:150px">
-        <p>Login</p>
+        <h1 class="text-center">Login</h1>
         <form action="loginform.php" method="post">
           <div class="user-box">
             <input required name="email" type="text">
@@ -79,18 +79,12 @@ if (isset($_POST['loginbtn'])) {
           </div>
 
           
-             <button name="loginbtn" type="submit" class="btn btn-primary">
-            <!-- <span></span>
-            <span></span>
-            <span></span>
-            <span></span> -->
-             Login
-            </button>
+             <button name="loginbtn" type="submit" class="btn btn-primary px-5">Login</button>
           
           
           
         </form>
-        <p>Don't have an account? <a href="signup.php" class="a2">Sign up!</a></p>
+        <h3>Don't have an account? <a href="signup.php" class="a2">Sign up!</a></h3>
          <p><a class="a2" href="forgot-password.php">Forgot password?</a></p>
       </div>
     <!-- ===end login form==== -->

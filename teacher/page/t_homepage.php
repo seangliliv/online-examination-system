@@ -3,10 +3,10 @@
 <?php include '../../teacher/t_include/addexam.php'; ?>
 <body>
   <div class="sidebar close">
-    <div class="logo-details"><?php echo $_SESSION['name']; ?>
+    <div class="logo-details"> 
         <img src="../../images/i.jpg" alt="profileImg">
       <span class="logo_name">
-        <div class="profile_name"></div>
+        <div class="profile_name"><?php echo $_SESSION['name']; ?></div>
         <div class="job"><?php echo $_SESSION['type'];?></div>
       </span>
     </div>

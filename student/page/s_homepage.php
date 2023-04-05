@@ -1,5 +1,6 @@
 <?php include '../../db/connection.php'; ?>
 <?php include '../../student/s_include/s_header.php'; ?>
+ 
 <body style="background-color:rgb(227, 237, 247) ;">
 
 <div class="wrapper">
@@ -62,12 +63,55 @@
          </ul>
       </div>
       
-      <!-- <div class="container">
-          <div class="item">
-            Lorem, ipsum dolor sit amet consectetur adipisicing elit. Doloremque nemo quaerat vel iure quam repudiandae tempora velit sed ducimus obcaecati eum hic dignissimos porro, accusantium at corrupti dolor aut non suscipit eveniet cumque quo culpa?
-          </div>
-      </div> -->
-      
+      <div class="container">
+        <!-- ===connect modal join course=== -->
+        <div class="d-flex justify-content-between mb-5">
+            <h3 class="course">Course List</h3>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#join_course">Join Course</button>
+        </div>
+            <div class="row">
+           <?php
+            $exmaminer=$_SESSION['id'];
+            $sql = "SELECT course_name,exam_id,time_limit,question_limit,exam_title,exam_description,join_date,student_id 
+            FROM tbl_addcourse c inner join tbl_addexam e on c.course_id=e.course_id inner join tbl_examiner s on s.course_id =e.course_id  where student_id=$exmaminer";
+                         
+                            $query=mysqli_query($conn,$sql);     
+                            while($data=mysqli_fetch_array($query)){
+                                  
+                                echo "
+                                <div class='col-lg-3 col-md-6 col-sm-12 mb-5'>
+                                    <div class='quiz__item shadow p-4 mb-5 bg-body-tertiary rounded' style='width: 18rem;'>
+                                    <div class='first d-flex justify-content-between'>
+                                            <div class='icon'>
+                                                <script src='https://cdn.lordicon.com/ritcuqlt.js'></script>
+                                                <lord-icon
+                                                    src='https://cdn.lordicon.com/iiixgoqp.json'
+                                                    trigger='hover'
+                                                    >
+                                                </lord-icon>
+                                            </div>
+                                            <div class='title'>
+                                                <h3 class='mt-4 mb-5'>$data[exam_title]</h3></div>
+                                            <div class='join_date'>23-12-2023</div>
+                                        </div>
+                                        <div class='description'>$data[exam_description]</div>
+                                        <div class='question_list mt-2'>Question:$data[question_limit]</div>
+                                        <hr>
+                                        <div class='foot d-flex justify-content-between'>
+                                            <div class='time'>Time: $data[time_limit] minutes</div>
+                                            <button type='submit' class='btn btn-primary'><a class='all__a text-white' href='../../student/s_quiz/qAnda.php?exam_id=$data[exam_id]'>START</a></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                ";  
+
+                            }     
+           ?>
+           </div>
+      </div>
+
+
+ 
  
 
  

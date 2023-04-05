@@ -1,21 +1,13 @@
 <?php 
     include '../../student/page/s_homepage.php'
 ?>
-        <div class="container">
-            <div class="d-flex justify-content-between mb-5">
-                <h3 class="course">Course List</h3>
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#join_course">Join Course</button>
-            </div>
-            
-
-            <div class="item">
-                  
-            </div>
-
-        </div>
-
-    </div>
-</div>
+<div class="container">
+    <!-- <div class="d-flex justify-content-between mb-5">
+        <h3 class="course">Course List</h3>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#join_course">Join Course</button>
+    </div> -->
+ 
+ 
 
 <!-- ==modal join course=== -->
  
@@ -57,13 +49,8 @@
 if (isset($_POST['join_btn'])) {
     $course_code=$_POST['code'];
     $student_id=$_POST['student_id'];
-    $query ="SELECT course_code FROM tbl_addcourse";
-    $result = $conn->query($query);     
-    if($data=mysqli_fetch_array($result)){
-        if($course_code==$data['course_code']){ 
-                    $course_id="SELECT tbl_addcourse.course_id from tbl_addcourse inner join tbl_addexaminer on tbl_addcourse.course_id=tbl_examiner.course_id";
-                    $exam_id=" SELECT tbl_addexam.exam_id, tbl_examiner.exam_id from tbl_addexam inner join tbl_addexaminer on tbl_addexam.exam_id==tbl_examiner.exam_id";        
-                    $sql=" INSERT INTO tbl_examiner (id,student_id,exam_id,course_id) values (NULL,'$student_id','$exam_id','$course_id');";
+        if($course_code==$_SESSION['course_id']){ 
+                    $sql=" INSERT INTO tbl_examiner (id,student_id,course_id) values (NULL,'$student_id','$course_code');";
                                 if(mysqli_query($conn,$sql)){
                                           echo"
                                             <script>
@@ -82,8 +69,14 @@ if (isset($_POST['join_btn'])) {
                                           echo "Error:" .$sql.":-" .mysqli_error($conn);
                                       }
                                           mysqli_close($conn);
-                                }
-                            }
-                        }
+                                
+
+                
+                        
+                                    }
+        }   
                     
+             
 ?>
+
+<!-- ==select course== -->
