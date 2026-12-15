@@ -1,9 +1,10 @@
-CREATE TABLE tbl_register (
+CREATE TABLE IF NOT EXISTS tbl_register (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     pwd VARCHAR(255) NOT NULL,
-    type VARCHAR(20) NOT NULL
+    type VARCHAR(20),
+    role VARCHAR(20)
 );
 
 ALTER TABLE tbl_register
@@ -11,16 +12,40 @@ ALTER TABLE tbl_register
     ADD COLUMN IF NOT EXISTS phone VARCHAR(30),
     ADD COLUMN IF NOT EXISTS gender VARCHAR(20),
     ADD COLUMN IF NOT EXISTS date_of_birth DATE,
-    ADD COLUMN IF NOT EXISTS place_of_birth VARCHAR(100);
+    ADD COLUMN IF NOT EXISTS place_of_birth VARCHAR(100),
+    ADD COLUMN IF NOT EXISTS role VARCHAR(20);
 
-CREATE TABLE tbl_addcourse (
+UPDATE tbl_register
+SET role = type
+WHERE role IS NULL;
+
+ALTER TABLE tbl_register
+    ALTER COLUMN role SET NOT NULL,
+    ALTER COLUMN type DROP NOT NULL,
+    ALTER COLUMN role SET DEFAULT 'Student';
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'tbl_register_role_check'
+          AND conrelid = 'tbl_register'::REGCLASS
+    ) THEN
+        ALTER TABLE tbl_register
+            ADD CONSTRAINT tbl_register_role_check
+            CHECK (role IN ('Admin', 'Teacher', 'Student'));
+    END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS tbl_addcourse (
     course_id BIGSERIAL PRIMARY KEY,
     course_name VARCHAR(50) NOT NULL,
     course_time_create TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     course_code INTEGER NOT NULL UNIQUE
 );
 
-CREATE TABLE tbl_addexam (
+CREATE TABLE IF NOT EXISTS tbl_addexam (
     exam_id BIGSERIAL PRIMARY KEY,
     course_id BIGINT NOT NULL,
     time_limit VARCHAR(30) NOT NULL,
@@ -30,7 +55,7 @@ CREATE TABLE tbl_addexam (
     teacher_id BIGINT NOT NULL
 );
 
-CREATE TABLE tbl_examiner (
+CREATE TABLE IF NOT EXISTS tbl_examiner (
     id BIGSERIAL PRIMARY KEY,
     student_id BIGINT NOT NULL,
     join_date DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -38,7 +63,7 @@ CREATE TABLE tbl_examiner (
     course_id BIGINT NOT NULL
 );
 
-CREATE TABLE tbl_question (
+CREATE TABLE IF NOT EXISTS tbl_question (
     question_id BIGSERIAL PRIMARY KEY,
     exam_id BIGINT NOT NULL,
     teacher_id BIGINT NOT NULL,
@@ -46,7 +71,7 @@ CREATE TABLE tbl_question (
     score INTEGER NOT NULL DEFAULT 0
 );
 
-CREATE TABLE tbl_multiple (
+CREATE TABLE IF NOT EXISTS tbl_multiple (
     multi_question_id BIGSERIAL PRIMARY KEY,
     exam_id BIGINT NOT NULL,
     multiple_question TEXT NOT NULL,
@@ -59,7 +84,7 @@ CREATE TABLE tbl_multiple (
     score INTEGER NOT NULL DEFAULT 0
 );
 
-CREATE TABLE tbl_true_fasle (
+CREATE TABLE IF NOT EXISTS tbl_true_fasle (
     true_false_id BIGSERIAL PRIMARY KEY,
     exam_id BIGINT NOT NULL,
     true_false_question TEXT NOT NULL,
@@ -70,14 +95,14 @@ CREATE TABLE tbl_true_fasle (
     score INTEGER NOT NULL DEFAULT 0
 );
 
-CREATE TABLE departments (
+CREATE TABLE IF NOT EXISTS departments (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
     description TEXT,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE majors (
+CREATE TABLE IF NOT EXISTS majors (
     id BIGSERIAL PRIMARY KEY,
     department_id BIGINT NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
     name VARCHAR(100) NOT NULL,
@@ -86,7 +111,7 @@ CREATE TABLE majors (
     UNIQUE (department_id, name)
 );
 
-CREATE TABLE subjects (
+CREATE TABLE IF NOT EXISTS subjects (
     id BIGSERIAL PRIMARY KEY,
     major_id BIGINT NOT NULL REFERENCES majors(id) ON DELETE CASCADE,
     name VARCHAR(100) NOT NULL,
@@ -96,7 +121,7 @@ CREATE TABLE subjects (
     UNIQUE (major_id, name)
 );
 
-CREATE TABLE exams (
+CREATE TABLE IF NOT EXISTS exams (
     id BIGSERIAL PRIMARY KEY,
     department_id BIGINT NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
     major_id BIGINT NOT NULL REFERENCES majors(id) ON DELETE CASCADE,
@@ -111,7 +136,7 @@ CREATE TABLE exams (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE exam_questions (
+CREATE TABLE IF NOT EXISTS exam_questions (
     id BIGSERIAL PRIMARY KEY,
     exam_id BIGINT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
     question_type VARCHAR(20) NOT NULL CHECK (question_type IN ('True/False', 'Multiple Choice', 'Short Answer')),
@@ -121,7 +146,7 @@ CREATE TABLE exam_questions (
     score INTEGER NOT NULL CHECK (score > 0)
 );
 
-CREATE TABLE subject_enrollments (
+CREATE TABLE IF NOT EXISTS subject_enrollments (
     id BIGSERIAL PRIMARY KEY,
     subject_id BIGINT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES tbl_register(id) ON DELETE CASCADE,
@@ -129,7 +154,7 @@ CREATE TABLE subject_enrollments (
     UNIQUE (subject_id, student_id)
 );
 
-CREATE TABLE exam_attempts (
+CREATE TABLE IF NOT EXISTS exam_attempts (
     id BIGSERIAL PRIMARY KEY,
     exam_id BIGINT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES tbl_register(id) ON DELETE CASCADE,
@@ -141,7 +166,7 @@ CREATE TABLE exam_attempts (
     UNIQUE (exam_id, student_id)
 );
 
-CREATE TABLE exam_answers (
+CREATE TABLE IF NOT EXISTS exam_answers (
     id BIGSERIAL PRIMARY KEY,
     attempt_id BIGINT NOT NULL REFERENCES exam_attempts(id) ON DELETE CASCADE,
     question_id BIGINT NOT NULL REFERENCES exam_questions(id) ON DELETE CASCADE,
@@ -151,9 +176,9 @@ CREATE TABLE exam_answers (
     UNIQUE (attempt_id, question_id)
 );
 
-CREATE INDEX idx_majors_department_id ON majors(department_id);
-CREATE INDEX idx_subjects_major_id ON subjects(major_id);
-CREATE INDEX idx_exams_teacher_id ON exams(teacher_id);
-CREATE INDEX idx_exams_subject_id ON exams(subject_id);
-CREATE INDEX idx_exam_questions_exam_id ON exam_questions(exam_id);
-CREATE INDEX idx_exam_attempts_student_id ON exam_attempts(student_id);
+CREATE INDEX IF NOT EXISTS idx_majors_department_id ON majors(department_id);
+CREATE INDEX IF NOT EXISTS idx_subjects_major_id ON subjects(major_id);
+CREATE INDEX IF NOT EXISTS idx_exams_teacher_id ON exams(teacher_id);
+CREATE INDEX IF NOT EXISTS idx_exams_subject_id ON exams(subject_id);
+CREATE INDEX IF NOT EXISTS idx_exam_questions_exam_id ON exam_questions(exam_id);
+CREATE INDEX IF NOT EXISTS idx_exam_attempts_student_id ON exam_attempts(student_id);

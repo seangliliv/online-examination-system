@@ -8,6 +8,7 @@ A PHP and PostgreSQL examination portal for administrators, teachers, and studen
 - `db/` — PostgreSQL connection include and complete schema
 - `config/ui.php` — shared responsive portal layout helpers
 - `Assets/Style/app.css` — shared portal and authentication UI
+- `docs/ROLE_PERMISSIONS.md` — permissions for Admin, Teacher, and Student roles
 - `login/` — registration and login
 - `Admin/`, `student/`, `teacher/` — role-specific pages
 - `Client/`, `Assets/`, `images/` — public landing page and static assets
@@ -53,11 +54,12 @@ docker run --rm -p 10000:10000 \
 6. Create the first administrator directly in the database with a password hash. Generate a hash with `php -r 'echo password_hash("REPLACE_WITH_A_LONG_UNIQUE_PASSWORD", PASSWORD_DEFAULT), PHP_EOL;'`, then insert it:
 
    ```sql
-   INSERT INTO tbl_register (name, email, pwd, type)
+   INSERT INTO tbl_register (name, email, pwd, role)
    VALUES ('Administrator', 'admin@example.com', 'PASTE_HASH_HERE', 'Admin');
    ```
 
 Public registration only allows Teacher and Student roles. Never set an administrator password in source code or commit it.
+The database defaults omitted roles to `Student`; explicitly set `role` when creating Teacher or Admin accounts directly in Supabase.
 
 ## Features
 

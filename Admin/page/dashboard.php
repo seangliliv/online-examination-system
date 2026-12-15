@@ -4,8 +4,8 @@ require_once __DIR__ . '/../../config/ui.php';
 require_role('Admin');
 
 $counts = [
-    'Students' => (int) $conn->query("SELECT COUNT(*) FROM tbl_register WHERE type = 'Student'")->fetchColumn(),
-    'Teachers' => (int) $conn->query("SELECT COUNT(*) FROM tbl_register WHERE type = 'Teacher'")->fetchColumn(),
+    'Students' => (int) $conn->query("SELECT COUNT(*) FROM tbl_register WHERE role = 'Student'")->fetchColumn(),
+    'Teachers' => (int) $conn->query("SELECT COUNT(*) FROM tbl_register WHERE role = 'Teacher'")->fetchColumn(),
     'Subjects' => (int) $conn->query('SELECT COUNT(*) FROM subjects')->fetchColumn(),
     'Exams' => (int) $conn->query('SELECT COUNT(*) FROM exams')->fetchColumn(),
 ];

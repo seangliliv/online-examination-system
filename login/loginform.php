@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loginbtn'])) {
 
     if (filter_var($email, FILTER_VALIDATE_EMAIL) && $password !== '') {
         $statement = $conn->prepare(
-            'SELECT id, name, email, pwd, type FROM tbl_register WHERE email = :email LIMIT 1'
+            'SELECT id, name, email, pwd, role FROM tbl_register WHERE email = :email LIMIT 1'
         );
         $statement->execute(['email' => $email]);
         $user = $statement->fetch();
@@ -21,9 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loginbtn'])) {
             $_SESSION['id'] = (int) $user['id'];
             $_SESSION['name'] = $user['name'];
             $_SESSION['email'] = $user['email'];
-            $_SESSION['type'] = $user['type'];
+            $_SESSION['role'] = $user['role'];
 
-            $destination = match ($user['type']) {
+            $destination = match ($user['role']) {
                 'Admin' => '../Admin/page/dashboard.php',
                 'Teacher' => '../teacher/page/t_homepage.php',
                 default => '../student/page/s_homepage.php',

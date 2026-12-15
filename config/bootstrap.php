@@ -17,12 +17,12 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 function require_role(string ...$allowedRoles): void
 {
-    if (!isset($_SESSION['id'], $_SESSION['type'])) {
+    if (!isset($_SESSION['id'], $_SESSION['role'])) {
         header('Location: /login/loginform.php');
         exit;
     }
 
-    if (!in_array($_SESSION['type'], $allowedRoles, true)) {
+    if (!in_array($_SESSION['role'], $allowedRoles, true)) {
         http_response_code(403);
         exit('Forbidden');
     }

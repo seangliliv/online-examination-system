@@ -18,7 +18,7 @@ $statement = $conn->prepare(
 );
 $statement->execute(['id' => $teacherId]);
 $stats['Attempts'] = (int) $statement->fetchColumn();
-$stats['Students'] = (int) $conn->query("SELECT COUNT(*) FROM tbl_register WHERE type = 'Student'")->fetchColumn();
+$stats['Students'] = (int) $conn->query("SELECT COUNT(*) FROM tbl_register WHERE role = 'Student'")->fetchColumn();
 
 ui_page_start('Dashboard', 'Teacher', 'dashboard');
 ?>

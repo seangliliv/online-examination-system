@@ -5,9 +5,9 @@ require_role('Admin');
 
 $teachers = $conn->prepare(
     'SELECT id, name, email, id_card, phone, gender, date_of_birth, place_of_birth
-     FROM tbl_register WHERE type = :type ORDER BY name'
+     FROM tbl_register WHERE role = :role ORDER BY name'
 );
-$teachers->execute(['type' => 'Teacher']);
+$teachers->execute(['role' => 'Teacher']);
 $teachers = $teachers->fetchAll();
 
 ui_page_start('Teachers', 'Admin', 'teachers');

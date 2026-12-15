@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['signup'])) {
     $email = isset($_POST['email']) && is_string($_POST['email']) ? strtolower(trim($_POST['email'])) : '';
     $password = isset($_POST['pwd']) && is_string($_POST['pwd']) ? $_POST['pwd'] : '';
     $confirmPassword = isset($_POST['con_pwd']) && is_string($_POST['con_pwd']) ? $_POST['con_pwd'] : '';
-    $type = isset($_POST['type']) && is_string($_POST['type']) ? $_POST['type'] : '';
+    $role = isset($_POST['role']) && is_string($_POST['role']) ? $_POST['role'] : '';
     $idCard = isset($_POST['id_card']) && is_string($_POST['id_card']) ? trim($_POST['id_card']) : '';
     $phone = isset($_POST['phone']) && is_string($_POST['phone']) ? trim($_POST['phone']) : '';
     $gender = isset($_POST['gender']) && is_string($_POST['gender']) ? $_POST['gender'] : '';
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['signup'])) {
         $errorMessage = 'Use a password between 12 and 72 characters.';
     } elseif (!hash_equals($password, $confirmPassword)) {
         $errorMessage = 'The passwords do not match.';
-    } elseif (!in_array($type, ['Teacher', 'Student'], true)) {
+    } elseif (!in_array($role, ['Teacher', 'Student'], true)) {
         $errorMessage = 'Choose a valid account type.';
     } else {
         $check = $conn->prepare('SELECT id FROM tbl_register WHERE email = :email LIMIT 1');
@@ -32,15 +32,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['signup'])) {
         } else {
             $statement = $conn->prepare(
                 'INSERT INTO tbl_register
-                    (name, email, pwd, type, id_card, phone, gender, date_of_birth, place_of_birth)
+                    (name, email, pwd, role, id_card, phone, gender, date_of_birth, place_of_birth)
                  VALUES
-                    (:name, :email, :password, :type, :id_card, :phone, :gender, :date_of_birth, :place_of_birth)'
+                    (:name, :email, :password, :role, :id_card, :phone, :gender, :date_of_birth, :place_of_birth)'
             );
             $statement->execute([
                 'name' => $name,
                 'email' => $email,
                 'password' => password_hash($password, PASSWORD_DEFAULT),
-                'type' => $type,
+                'role' => $role,
                 'id_card' => $idCard ?: null,
                 'phone' => $phone ?: null,
                 'gender' => $gender ?: null,
@@ -52,8 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['signup'])) {
             $_SESSION['id'] = (int) $conn->lastInsertId();
             $_SESSION['name'] = $name;
             $_SESSION['email'] = $email;
-            $_SESSION['type'] = $type;
-            header('Location: ' . ($type === 'Teacher' ? '../teacher/page/t_homepage.php' : '../student/page/s_homepage.php'));
+            $_SESSION['role'] = $role;
+            header('Location: ' . ($role === 'Teacher' ? '../teacher/page/t_homepage.php' : '../student/page/s_homepage.php'));
             exit;
         }
     }
@@ -131,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['signup'])) {
                     </div>
                     <div class="field full">
                         <label for="role">Account type</label>
-                        <select id="role" name="type" required>
+                        <select id="role" name="role" required>
                             <option value="">Select account type</option>
                             <option value="Student">Student</option>
                             <option value="Teacher">Teacher</option>
