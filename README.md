@@ -51,7 +51,7 @@ docker run --rm -p 10000:10000 \
 3. In Render, choose **New + → Blueprint**, select the repository, and apply `render.yaml`.
 4. Enter the pooler host, username, and password when prompted. Keep `DB_NAME=postgres`, `DB_PORT=6543`, and `DB_SSL=true`. The pooler username is normally `postgres.<project-ref>`.
 5. Wait for the deploy and confirm Render's `/health.php` health check succeeds.
-6. Create the first administrator directly in the database with a password hash. Generate a hash with `php -r 'echo password_hash("REPLACE_WITH_A_LONG_UNIQUE_PASSWORD", PASSWORD_DEFAULT), PHP_EOL;'`, then insert it:
+6. Create the first administrator insert it:
 
 Public registration only allows Teacher and Student roles. Never set an administrator password in source code or commit it.
 The database defaults omitted roles to `Student`; explicitly set `role` when creating Teacher or Admin accounts directly in Supabase.
