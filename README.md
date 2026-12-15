@@ -20,14 +20,14 @@ Existing page paths are retained so current relative links and includes continue
 - PHP 8.3 with PDO PostgreSQL (or Docker)
 - Supabase PostgreSQL or another PostgreSQL 14+ service
 
-Create a Supabase project before deploying. Use the database host and credentials from the project's database settings. The Render blueprint enables TLS with `sslmode=require`. Do not commit credentials.
+Create a Supabase project before deploying. For Render, use the **Session pooler** or **Transaction pooler** connection details from Supabase's database settings. The direct `db.<project-ref>.supabase.co` endpoint is IPv6-only in some networks and can be unreachable from Render. The Render blueprint enables TLS with `sslmode=require`. Do not commit credentials.
 
 ## Run locally
 
 Create a database, then import the clean schema:
 
 ```sh
-psql "postgresql://YOUR_DB_USER:YOUR_DB_PASSWORD@YOUR_DB_HOST:5432/postgres?sslmode=require" < db/schema.sql
+psql "postgresql://postgres.YOUR_PROJECT_REF:YOUR_DB_PASSWORD@YOUR_POOLER_HOST:6543/postgres?sslmode=require" < db/schema.sql
 ```
 
 Build and run the web container (Apache is configured to honor the security rules in `.htaccess`):
@@ -35,20 +35,20 @@ Build and run the web container (Apache is configured to honor the security rule
 ```sh
 docker build -t student-online-testing .
 docker run --rm -p 10000:10000 \
-  -e DB_HOST=YOUR_DB_HOST \
-  -e DB_PORT=5432 \
+  -e DB_HOST=YOUR_POOLER_HOST \
+  -e DB_PORT=6543 \
   -e DB_NAME=postgres \
-  -e DB_USER=YOUR_DB_USER \
+  -e DB_USER=postgres.YOUR_PROJECT_REF \
   -e DB_PASSWORD=YOUR_DB_PASSWORD \
   student-online-testing
 ```
 
 ## Deploy to Render
 
-1. Create a Supabase project and copy its database host, user, password, and connection port.
+1. Create a Supabase project and open **Connect** → **Connection string** → **Transaction pooler** (or Session pooler).
 2. Push this repository to GitHub.
 3. In Render, choose **New + → Blueprint**, select the repository, and apply `render.yaml`.
-4. Enter the Supabase host, username, and password when prompted. Keep `DB_NAME=postgres`, `DB_PORT=5432`, and `DB_SSL=true` for the standard direct connection.
+4. Enter the pooler host, username, and password when prompted. Keep `DB_NAME=postgres`, `DB_PORT=6543`, and `DB_SSL=true`. The pooler username is normally `postgres.<project-ref>`.
 5. Wait for the deploy and confirm Render's `/health.php` health check succeeds.
 6. Create the first administrator directly in the database with a password hash. Generate a hash with `php -r 'echo password_hash("REPLACE_WITH_A_LONG_UNIQUE_PASSWORD", PASSWORD_DEFAULT), PHP_EOL;'`, then insert it:
 

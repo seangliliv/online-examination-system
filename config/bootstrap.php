@@ -32,7 +32,7 @@ $databaseHost = getenv('DB_HOST');
 $databaseName = getenv('DB_NAME');
 $databaseUser = getenv('DB_USER');
 $databasePassword = getenv('DB_PASSWORD');
-$databasePort = getenv('DB_PORT') ?: '5432';
+$databasePort = getenv('DB_PORT') ?: '6543';
 $databaseSsl = getenv('DB_SSL') === 'true';
 
 if (!$databaseHost || !$databaseName || !$databaseUser || $databasePassword === false) {
@@ -58,5 +58,9 @@ try {
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
 } catch (PDOException $exception) {
-    throw new RuntimeException('Unable to connect to the PostgreSQL database.', 0, $exception);
+    throw new RuntimeException(
+        'Unable to connect to the PostgreSQL database. For Supabase on Render, use the IPv4 pooler host, port 6543, and user postgres.<project-ref>.',
+        0,
+        $exception
+    );
 }
