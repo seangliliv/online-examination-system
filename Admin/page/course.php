@@ -47,11 +47,13 @@
 
 <?php 
 if (isset($_POST['addcoursebtn'])) {
-    $course_name=$_POST['course_name'];
-    $course_code=$_POST['course_code'];
+    $course_name = trim($_POST['course_name']);
+    $course_code = (int) $_POST['course_code'];
 
-    $sql=" INSERT INTO tbl_addcourse (course_name,course_code) values ('".$course_name."','".$course_code."')";
-    if(mysqli_query($conn,$sql)){
+    $statement = $conn->prepare(
+        'INSERT INTO tbl_addcourse (course_name, course_code) VALUES (:course_name, :course_code)'
+    );
+    if ($statement->execute(['course_name' => $course_name, 'course_code' => $course_code])) {
         echo"
         <script>
             Swal.fire({
@@ -84,9 +86,8 @@ if (isset($_POST['addcoursebtn'])) {
                     <?php
                      
                         $sql = "SELECT course_id,course_name,course_time_create,course_code FROM tbl_addcourse";
-                        $query=mysqli_query($conn,$sql);
-                        if ($query->num_rows > 0) {
-                        while($data=mysqli_fetch_array($query)){
+                        $query = $conn->query($sql);
+                        while($data = $query->fetch()){
                             $_SESSION['course_id'] = $data['course_id'];
                             $_SESSION['course_name'] = $data['course_name'];
                             $_SESSION['course_time_create'] = $data['course_time_create'];
@@ -169,7 +170,6 @@ if (isset($_POST['addcoursebtn'])) {
                             </td>
                             </tr>";
                             
-                        }
                         }
                     ?>
                 </tbody>

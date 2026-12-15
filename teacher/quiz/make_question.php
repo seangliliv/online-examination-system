@@ -45,9 +45,15 @@ if (isset($_POST['addquestion'])){
     
       for($i = 0 ;$_SESSION['question_limit'] > $i; $i++){
         $question = $_POST['question'][$i];
-        $sql = "INSERT INTO tbl_question (question_id, exam_id, teacher_id, question_text,score) VALUES (NULL,'$exam_id','$teacher_id','$question','$score');";
-        $result = (mysqli_query($conn,$sql));
-        if($result==true){
+        $sql = "INSERT INTO tbl_question (exam_id, teacher_id, question_text, score) VALUES (:exam_id, :teacher_id, :question, :score)";
+        $statement = $conn->prepare($sql);
+        $result = $statement->execute([
+            'exam_id' => (int) $exam_id,
+            'teacher_id' => (int) $teacher_id,
+            'question' => $question,
+            'score' => (int) $score,
+        ]);
+        if($result){
              
             echo"
               <script>

@@ -1,5 +1,8 @@
 <?php include('../../teacher/t_include/t_header.php'); ?>
-<?php include '../../db/connection.php'; ?>
+<?php
+require_once __DIR__ . '/../../db/connection.php';
+require_role('Teacher');
+?>
 <body>
         <section class="container">
         <div class="">
@@ -23,7 +26,7 @@
                 //exud
                 $result_select=$conn->query($sql_select); //make it work
                 //convert data to array we use loop while cuz it don't have the end sure point in the future
-                while($row=mysqli_fetch_assoc($result_select)){
+                while($row = $result_select->fetch()){
                     echo '<tr>
                             <td>'.$row['id'].'</td>
                             <td>'.$row['name'].'</td>

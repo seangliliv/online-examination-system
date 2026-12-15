@@ -1,4 +1,7 @@
-<?php include '../../db/connection.php'; ?>
+<?php
+require_once __DIR__ . '/../../db/connection.php';
+require_role('Student');
+?>
 <?php include '../../student/s_include/s_header.php'; ?>
  
 <body style="background-color:rgb(227, 237, 247) ;">
@@ -16,8 +19,8 @@
               <!-- <img src="profile.png" alt="profile_img"> -->
             </div>
             <div class="profile_data">
-                <p class="name text-white"><?php echo $_SESSION['name'];?></p>  
-                <p class="role"><?php echo $_SESSION['type'];?></p>
+                <p class="name text-white"><?php echo htmlspecialchars($_SESSION['name'], ENT_QUOTES, 'UTF-8');?></p>
+                <p class="role"><?php echo htmlspecialchars($_SESSION['type'], ENT_QUOTES, 'UTF-8');?></p>
                 <div class="btn">Update Profile</div>
             </div>
         </div>
@@ -73,10 +76,10 @@
            <?php
             $exmaminer=$_SESSION['id'];
             $sql = "SELECT course_name,exam_id,time_limit,question_limit,exam_title,exam_description,join_date,student_id 
-            FROM tbl_addcourse c inner join tbl_addexam e on c.course_id=e.course_id inner join tbl_examiner s on s.course_id =e.course_id  where student_id=$exmaminer";
-                         
-                            $query=mysqli_query($conn,$sql);     
-                            while($data=mysqli_fetch_array($query)){
+            FROM tbl_addcourse c inner join tbl_addexam e on c.course_id=e.course_id inner join tbl_examiner s on s.course_id =e.course_id  where student_id=:student_id";
+            $query = $conn->prepare($sql);
+            $query->execute(['student_id' => $exmaminer]);
+            while($data = $query->fetch()){
                                   
                                 echo "
                                 <div class='col-lg-3 col-md-6 col-sm-12 mb-5'>

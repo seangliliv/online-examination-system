@@ -47,11 +47,20 @@
 
 <?php
 if (isset($_POST['join_btn'])) {
-    $course_code=$_POST['code'];
-    $student_id=$_POST['student_id'];
-        if($course_code==$_SESSION['course_id']){ 
-                    $sql=" INSERT INTO tbl_examiner (id,student_id,course_id) values (NULL,'$student_id','$course_code');";
-                                if(mysqli_query($conn,$sql)){
+    $course_code = (int) $_POST['code'];
+    $student_id = (int) $_POST['student_id'];
+    $courseStatement = $conn->prepare('SELECT course_id FROM tbl_addcourse WHERE course_code = :course_code');
+    $courseStatement->execute(['course_code' => $course_code]);
+    $course = $courseStatement->fetch();
+
+        if($course){
+                    $statement = $conn->prepare(
+                        'INSERT INTO tbl_examiner (student_id, course_id) VALUES (:student_id, :course_id)'
+                    );
+                                if($statement->execute([
+                                    'student_id' => $student_id,
+                                    'course_id' => (int) $course['course_id'],
+                                ])){
                                           echo"
                                             <script>
                                                 Swal.fire({
@@ -65,16 +74,8 @@ if (isset($_POST['join_btn'])) {
                                             ";
                                           
                                       }
-                                      else{
-                                          echo "Error:" .$sql.":-" .mysqli_error($conn);
-                                      }
-                                          mysqli_close($conn);
-                                
-
-                
-                        
-                                    }
         }   
+}
                     
              
 ?>

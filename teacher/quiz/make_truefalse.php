@@ -58,11 +58,20 @@ if(isset($_POST['addtruefasle'])){
         $option_2 = $_POST['option2'][$i];
         $is_correct = $_POST['is_correct'][$i];
         $score=$_POST['score'][$i];
-        $sql = "INSERT INTO tbl_true_fasle(true_false_id,exam_id,true_false_question
+        $sql = "INSERT INTO tbl_true_fasle(exam_id,true_false_question
         ,option_1,option_2,correct_answer, teacher_id,score) VALUES
-        (Null,'$exam_id','$true_false_question','$option_1','$option_2','$is_correct','$teacher_id','$score' );";
-        $result = mysqli_query($conn,$sql);
-        if($result==true){
+        (:exam_id,:question,:option_1,:option_2,:correct_answer,:teacher_id,:score)";
+        $statement = $conn->prepare($sql);
+        $result = $statement->execute([
+            'exam_id' => (int) $exam_id,
+            'question' => $true_false_question,
+            'option_1' => $option_1,
+            'option_2' => $option_2,
+            'correct_answer' => $is_correct,
+            'teacher_id' => (int) $teacher_id,
+            'score' => (int) $score,
+        ]);
+        if($result){
             echo"
               <script>
                   Swal.fire({

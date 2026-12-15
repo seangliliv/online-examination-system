@@ -82,8 +82,7 @@ answers
   <input type="submit" name="submit" value="Submit">
 </form>
 <?php
-// Connect to the database
-$db = mysqli_connect('localhost', 'username', 'password', 'database_name');
+require_once __DIR__ . '/../../db/connection.php';
 
 // Get the answers from the POST data
 $q1_answer = $_POST['q1'];
@@ -92,10 +91,10 @@ $q2_answer = $_POST['q2'];
 // Query the database for the correct answers
 $q1_query = "SELECT * FROM answers WHERE question_id = 1 AND is_correct = 1";
 $q2_query = "SELECT * FROM answers WHERE question_id = 2 AND is_correct = 1";
-$q1_result = mysqli_query($db, $q1_query);
-$q2_result = mysqli_query($db, $q2_query);
-$q1_row = mysqli_fetch_assoc($q1_result);
-$q2_row = mysqli_fetch_assoc($q2_result);
+$q1_result = $conn->query($q1_query);
+$q2_result = $conn->query($q2_query);
+$q1_row = $q1_result->fetch();
+$q2_row = $q2_result->fetch();
 
 // Check the answers and calculate the score
 $score = 0;

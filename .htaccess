@@ -1,0 +1,5 @@
+Options -Indexes
+
+<FilesMatch "(^\.|\.sql$|\.txt$|\.md$|^Dockerfile$|^render\.yaml$)">
+    Require all denied
+</FilesMatch>

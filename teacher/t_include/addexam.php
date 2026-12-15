@@ -20,9 +20,7 @@
                                   <?php 
                                         $query ="SELECT course_id, course_name FROM tbl_addcourse";
                                         $result = $conn->query($query);
-                                        if($result->num_rows> 0){
-                                        $options= mysqli_fetch_all($result, MYSQLI_ASSOC);
-                                        }
+                                        $options = $result->fetchAll();
                                         
                                         foreach ($options as $option) {
                                       ?>
@@ -83,8 +81,16 @@
     $examdescription= $_POST['examdescription'];
     $teacher_id=$_POST['teacher_id'];
 
-     $sql=" INSERT INTO tbl_addexam (exam_id,course_id,time_limit,question_limit,exam_title,exam_description,teacher_id) values (NULL,'$selectcourse', '$time_limit','$question_limit', '$examtitle','$examdescription','$teacher_id');";
-        if(mysqli_query($conn,$sql)){
+     $sql=" INSERT INTO tbl_addexam (course_id,time_limit,question_limit,exam_title,exam_description,teacher_id) values (:course_id, :time_limit, :question_limit, :exam_title, :exam_description, :teacher_id)";
+        $statement = $conn->prepare($sql);
+        if($statement->execute([
+            'course_id' => (int) $selectcourse,
+            'time_limit' => $time_limit,
+            'question_limit' => (int) $question_limit,
+            'exam_title' => $examtitle,
+            'exam_description' => $examdescription,
+            'teacher_id' => (int) $teacher_id,
+        ])){
             echo"
               <script>
                   Swal.fire({
@@ -98,10 +104,6 @@
 
               ";
         }
-        else{
-            echo "Error:" .$sql.":-" .mysqli_error($conn);
-        }
-            mysqli_close($conn);
   }
 ?>
  

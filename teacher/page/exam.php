@@ -13,12 +13,12 @@
     <div class="container mt-5">
                 <div class="row">
                     <?php
-                    $conn = mysqli_connect($servername, $username, $password, $dbName);
                         $exam= $_SESSION['id'];
                         $sql = "SELECT exam_id,course_id,time_limit,question_limit,exam_title,exam_description
-                         FROM tbl_addexam where teacher_id = $exam";   
-                            $query=mysqli_query($conn,$sql);     
-                            while($data=mysqli_fetch_array($query)){
+                         FROM tbl_addexam where teacher_id = :teacher_id";
+                            $query = $conn->prepare($sql);
+                            $query->execute(['teacher_id' => $exam]);
+                            while($data = $query->fetch()){
                                 $_SESSION['exam_id'] = $data['exam_id'];
                                 $_SESSION['course_id'] = $data['course_id'];
                                 $_SESSION['time_limit'] = $data['time_limit'];

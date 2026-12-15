@@ -50,10 +50,11 @@
 </section>
 
 <?php
-$exam_id = $_GET['exam_id'];
-$sql = "SELECT question_limit FROM tbl_addexam WHERE exam_id = '$exam_id'";
-$quary = $conn->query($sql);
-$data = $quary->fetch_array(); 
+$exam_id = (int) $_GET['exam_id'];
+$sql = "SELECT question_limit FROM tbl_addexam WHERE exam_id = :exam_id";
+$quary = $conn->prepare($sql);
+$quary->execute(['exam_id' => $exam_id]);
+$data = $quary->fetch();
 $exam_limited = $data['question_limit'];
 // echo '<script>alert('.$exam_limited.');</script>';
 $_SESSION['question_limit'] = $exam_limited;

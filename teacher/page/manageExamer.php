@@ -16,9 +16,8 @@
                     <?php
                      
                         $sql = "SELECT exam_id,course_id,time_limit,exam_title,exam_description FROM tbl_addexam";
-                        $query=mysqli_query($conn,$sql);
-                        if ($query->num_rows > 0) {
-                        while($data=mysqli_fetch_array($query)){
+                        $query = $conn->query($sql);
+                        while($data = $query->fetch()){
                             echo "<tr>
                             <td>$data[exam_id]</td>
                             <td>$data[course_id]</td>
@@ -31,7 +30,6 @@
                             </td>
                             </tr>";
                             
-                        }
                         }
                     ?>
                 </tbody>

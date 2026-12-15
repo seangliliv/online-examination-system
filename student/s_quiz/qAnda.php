@@ -1,14 +1,18 @@
-<?php include '../../db/connection.php'; ?>
+<?php
+require_once __DIR__ . '/../../db/connection.php';
+require_role('Student');
+?>
 <?php include '../../student/s_include/s_header.php'; ?>
 <div class="container">
     <form action="">
         <h2 class='text-center'>Start Quiz </h2>
         <?php
-            $exam_id = $_GET['exam_id'];
-            $sql = "SELECT * FROM tbl_question WHERE exam_id = '$exam_id' ";
-            $result = $conn->query($sql);
+            $exam_id = (int) $_GET['exam_id'];
+            $sql = "SELECT * FROM tbl_question WHERE exam_id = :exam_id";
+            $result = $conn->prepare($sql);
+            $result->execute(['exam_id' => $exam_id]);
             $i = 0;
-            while ($data = mysqli_fetch_assoc($result)) {
+            while ($data = $result->fetch()) {
                 $i++;
                 $_SESSION['question'] = $data['question'];
                 $_SESSION['question_id'] = $data['question_id'];

@@ -17,9 +17,8 @@
                     <?php
                      
                         $sql = "SELECT id,name,email,type FROM tbl_register WHERE type='Teacher'";
-                        $query=mysqli_query($conn,$sql);
-                        if ($query->num_rows > 0) {
-                        while($data=mysqli_fetch_array($query)){
+                        $query = $conn->query($sql);
+                        while($data = $query->fetch()){
                             echo "<tr>
                             <td>$data[id]</td>
                             <td>$data[name]</td>
@@ -31,7 +30,6 @@
                             </td>
                             </tr>";
                             
-                        }
                         }
                     ?>
                 </tbody>

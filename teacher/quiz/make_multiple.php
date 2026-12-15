@@ -78,11 +78,22 @@ if(isset($_POST['addmultiple'])){
         $option_4 = $_POST['option_4'][$i];
         $is_correct = $_POST['is_correct'][$i];
         $score=$_POST['score'][$i];
-        $sql = "INSERT INTO tbl_multiple (multi_question_id,exam_id,multiple_question
+        $sql = "INSERT INTO tbl_multiple (exam_id,multiple_question
         ,option_1,option_2,option_3,option_4,correct_answer, teacher_id,score) VALUES
-        (Null,'$exam_id','$multi_question','$option_1','$option_2','$option_3','$option_4','$is_correct','$teacher_id','$score' );";
-        $result = mysqli_query($conn,$sql);
-        if($result==true){
+        (:exam_id,:question,:option_1,:option_2,:option_3,:option_4,:correct_answer,:teacher_id,:score)";
+        $statement = $conn->prepare($sql);
+        $result = $statement->execute([
+            'exam_id' => (int) $exam_id,
+            'question' => $multi_question,
+            'option_1' => $option_1,
+            'option_2' => $option_2,
+            'option_3' => $option_3,
+            'option_4' => $option_4,
+            'correct_answer' => $is_correct,
+            'teacher_id' => (int) $teacher_id,
+            'score' => (int) $score,
+        ]);
+        if($result){
             echo"
               <script>
                   Swal.fire({

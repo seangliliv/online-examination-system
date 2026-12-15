@@ -1,13 +1,14 @@
 <?php
-  include "../../db/connection.php";
+  require_once __DIR__ . "/../../db/connection.php";
+  require_role('Admin');
 
   if(isset($_GET['course_id'])){
-   $course_id = $_GET['course_id'];
+   $course_id = (int) $_GET['course_id'];
 
-   $sql_course = "DELETE FROM tbl_addcourse where course_id=$course_id";
-   $sql_exam = "DELETE FROM tbl_addexam where course_id=$course_id";
-   $conn->query($sql_course);
-   $conn->query($sql_exam);
+   $statement = $conn->prepare('DELETE FROM tbl_addexam WHERE course_id = :course_id');
+   $statement->execute(['course_id' => $course_id]);
+   $statement = $conn->prepare('DELETE FROM tbl_addcourse WHERE course_id = :course_id');
+   $statement->execute(['course_id' => $course_id]);
 
    header('location: ../../Admin/page/course.php');
   }
