@@ -12,7 +12,7 @@ A PHP and PostgreSQL examination portal for administrators, teachers, and studen
 - `login/` — registration and login
 - `Admin/`, `student/`, `teacher/` — role-specific pages
 - `Client/`, `Assets/`, `images/` — public landing page and static assets
-- `apache/`, `Dockerfile`, `render.yaml` — container and Render configuration
+- `apache/`, `./Dockerfile`, `render.yaml` — container and Render configuration
 
 Existing page paths are retained so current relative links and includes continue to work. The `db/`, `config/`, and `test/` directories are not web-accessible.
 
@@ -28,7 +28,7 @@ Create a Supabase project before deploying. For Render, use the **Session pooler
 Create a database, then import the clean schema:
 
 ```sh
-psql "postgresql://postgres.YOUR_PROJECT_REF:YOUR_DB_PASSWORD@YOUR_POOLER_HOST:6543/postgres?sslmode=require" < db/schema.sql
+psql "postgresql://postgres.PROJECT_REF:YOUR_DB_PASSWORD@YOUR_POOLER_HOST:6543/postgres?sslmode=require" < db/schema.sql
 ```
 
 Build and run the web container (Apache is configured to honor the security rules in `.htaccess`):
@@ -52,11 +52,6 @@ docker run --rm -p 10000:10000 \
 4. Enter the pooler host, username, and password when prompted. Keep `DB_NAME=postgres`, `DB_PORT=6543`, and `DB_SSL=true`. The pooler username is normally `postgres.<project-ref>`.
 5. Wait for the deploy and confirm Render's `/health.php` health check succeeds.
 6. Create the first administrator directly in the database with a password hash. Generate a hash with `php -r 'echo password_hash("REPLACE_WITH_A_LONG_UNIQUE_PASSWORD", PASSWORD_DEFAULT), PHP_EOL;'`, then insert it:
-
-   ```sql
-   INSERT INTO tbl_register (name, email, pwd, role)
-   VALUES ('Administrator', 'admin@example.com', 'PASTE_HASH_HERE', 'Admin');
-   ```
 
 Public registration only allows Teacher and Student roles. Never set an administrator password in source code or commit it.
 The database defaults omitted roles to `Student`; explicitly set `role` when creating Teacher or Admin accounts directly in Supabase.
