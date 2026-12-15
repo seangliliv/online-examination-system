@@ -28,7 +28,7 @@ Create a Supabase project before deploying. For Render, use the **Session pooler
 Create a database, then import the clean schema:
 
 ```sh
-psql "postgresql://postgres.PROJECT_REF:YOUR_DB_PASSWORD@YOUR_POOLER_HOST:6543/postgres?sslmode=require" < db/schema.sql
+psql "postgresql://" < db/schema.sql
 ```
 
 Build and run the web container (Apache is configured to honor the security rules in `.htaccess`):
@@ -36,11 +36,11 @@ Build and run the web container (Apache is configured to honor the security rule
 ```sh
 docker build -t student-online-testing .
 docker run --rm -p 10000:10000 \
-  -e DB_HOST=YOUR_POOLER_HOST \
-  -e DB_PORT=6543 \
-  -e DB_NAME=postgres \
-  -e DB_USER=postgres.YOUR_PROJECT_REF \
-  -e DB_PASSWORD=YOUR_DB_PASSWORD \
+  -e DB_HOST=HOST \
+  -e DB_PORT= \
+  -e DB_NAME= \
+  -e DB_USER=PROJECT_REF \
+  -e DB_PASSWORD=DB_PASSWORD \
   student-online-testing
 ```
 
@@ -49,7 +49,7 @@ docker run --rm -p 10000:10000 \
 1. Create a Supabase project and open **Connect** → **Connection string** → **Transaction pooler** (or Session pooler).
 2. Push this repository to GitHub.
 3. In Render, choose **New + → Blueprint**, select the repository, and apply `render.yaml`.
-4. Enter the pooler host, username, and password when prompted. Keep `DB_NAME=postgres`, `DB_PORT=6543`, and `DB_SSL=true`. The pooler username is normally `postgres.<project-ref>`.
+4. Enter the pooler host, username, and password when prompted. Keep `DB_NAME=`, `DB_PORT=`, and `DB_SSL=`. The pooler username is normally `postgres.<project-ref>`.
 5. Wait for the deploy and confirm Render's `/health.php` health check succeeds.
 6. Create the first administrator insert it:
 
@@ -62,7 +62,7 @@ The database defaults omitted roles to `Student`; explicitly set `role` when cre
 - Teacher dashboard with subject visibility, examination scheduling, question authoring, enrollment review, and results
 - Student dashboard with subject access codes, published examinations, attempts, grading, and result history
 - True/false, multiple-choice, and short-answer questions
-- PostgreSQL/Supabase persistence with parameterized PDO queries
+- PostgreSQL/db persistence with parameterized PDO queries
 
 After importing `db/schema.sql`, create at least one department, major, and subject from the administrator portal. Teachers can then schedule examinations and publish them for enrolled students.
 
