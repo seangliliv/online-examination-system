@@ -17,52 +17,69 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loginbtn'])) {
         $user = $statement->fetch();
 
         if ($user && password_verify($password, $user['pwd'])) {
-            $id = (int) $user['id'];
-            $name = $user['name'];
-            $storedEmail = $user['email'];
-            $type = $user['type'];
-
             session_regenerate_id(true);
-            $_SESSION['id'] = $id;
-            $_SESSION['name'] = $name;
-            $_SESSION['email'] = $storedEmail;
-            $_SESSION['type'] = $type;
+            $_SESSION['id'] = (int) $user['id'];
+            $_SESSION['name'] = $user['name'];
+            $_SESSION['email'] = $user['email'];
+            $_SESSION['type'] = $user['type'];
 
-            if ($type === 'Admin') {
-                header('Location: ../Admin/page/dashboard.php');
-            } elseif ($type === 'Teacher') {
-                header('Location: ../teacher/page/t_homepage.php');
-            } else {
-                header('Location: ../student/page/s_homepage.php');
-            }
+            $destination = match ($user['type']) {
+                'Admin' => '../Admin/page/dashboard.php',
+                'Teacher' => '../teacher/page/t_homepage.php',
+                default => '../student/page/s_homepage.php',
+            };
+            header('Location: ' . $destination);
             exit;
         }
-
     }
 
     $errorMessage = 'Incorrect email or password.';
 }
 ?>
-
-<?php include __DIR__ . '/../Client/c_include/Header.php'; ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in | Online Examination</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../Assets/Style/app.css">
+</head>
 <body>
-    <div class="login-box" style="margin-top:150px">
-        <h1 class="text-center">Login</h1>
-        <?php if ($errorMessage !== ''): ?>
-            <p role="alert"><?php echo htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8'); ?></p>
-        <?php endif; ?>
-        <form action="loginform.php" method="post">
-            <div class="user-box">
-                <input required name="email" type="email" autocomplete="email">
-                <label class="text-dark">Email</label>
+<main class="auth-page">
+    <section class="auth-visual">
+        <a class="portal-brand" href="../"><span class="brand-mark">OE</span><span>Online Examination</span></a>
+        <div>
+            <h2>Assess knowledge. Track progress. Improve outcomes.</h2>
+            <p>A modern examination workspace for administrators, teachers, and students.</p>
+        </div>
+    </section>
+    <section class="auth-card-wrap">
+        <div class="auth-card">
+            <h1>Welcome back</h1>
+            <p>Sign in to continue to your examination portal.</p>
+            <?php if ($errorMessage !== ''): ?>
+                <div class="alert alert-error" role="alert"><?php echo htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8'); ?></div>
+            <?php endif; ?>
+            <form method="post">
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input id="email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="pwd" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="button" name="loginbtn" type="submit">Sign in</button>
+            </form>
+            <div class="auth-links">
+                <a href="signup.php">Create an account</a>
+                <a href="../">Back to home</a>
             </div>
-            <div class="user-box">
-                <input required name="pwd" type="password" autocomplete="current-password">
-                <label class="text-dark">Password</label>
-            </div>
-            <button name="loginbtn" type="submit" class="btn btn-primary px-5">Login</button>
-        </form>
-        <h3>Don't have an account? <a class="a2" href="signup.php">Sign up!</a></h3>
-    </div>
+        </div>
+    </section>
+</main>
 </body>
 </html>

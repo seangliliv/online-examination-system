@@ -1,98 +1,43 @@
 <?php
 require_once __DIR__ . '/../../db/connection.php';
+require_once __DIR__ . '/../../config/ui.php';
 require_role('Teacher');
+
+$teacherId = (int) $_SESSION['id'];
+$stats = [];
+$statement = $conn->prepare('SELECT COUNT(*) FROM exams WHERE teacher_id = :id');
+$statement->execute(['id' => $teacherId]);
+$stats['Examinations'] = (int) $statement->fetchColumn();
+$statement = $conn->prepare(
+    'SELECT COUNT(*) FROM exam_questions q JOIN exams e ON e.id = q.exam_id WHERE e.teacher_id = :id'
+);
+$statement->execute(['id' => $teacherId]);
+$stats['Questions'] = (int) $statement->fetchColumn();
+$statement = $conn->prepare(
+    'SELECT COUNT(*) FROM exam_attempts a JOIN exams e ON e.id = a.exam_id WHERE e.teacher_id = :id'
+);
+$statement->execute(['id' => $teacherId]);
+$stats['Attempts'] = (int) $statement->fetchColumn();
+$stats['Students'] = (int) $conn->query("SELECT COUNT(*) FROM tbl_register WHERE type = 'Student'")->fetchColumn();
+
+ui_page_start('Dashboard', 'Teacher', 'dashboard');
 ?>
-<?php include '../../teacher/t_include/t_header.php'; ?>
-<?php include '../../teacher/t_include/addexam.php'; ?>
-<body>
-  <div class="sidebar close">
-    <div class="logo-details"> 
-        <img src="../../images/i.jpg" alt="profileImg">
-      <span class="logo_name">
-        <div class="profile_name"><?php echo htmlspecialchars($_SESSION['name'], ENT_QUOTES, 'UTF-8'); ?></div>
-        <div class="job"><?php echo htmlspecialchars($_SESSION['type'], ENT_QUOTES, 'UTF-8'); ?></div>
-      </span>
+<section class="page-heading">
+    <div><h2>Teacher dashboard</h2><p>Create examinations, author questions, and review student progress.</p></div>
+    <a class="button" href="exam.php">Create examination</a>
+</section>
+<section class="stats-grid">
+    <?php echo ui_stat_card('Examinations', $stats['Examinations'], 'bx-task', 'blue'); ?>
+    <?php echo ui_stat_card('Questions', $stats['Questions'], 'bx-question-mark', 'orange'); ?>
+    <?php echo ui_stat_card('Attempts', $stats['Attempts'], 'bx-edit-alt', 'green'); ?>
+    <?php echo ui_stat_card('Students', $stats['Students'], 'bx-group', 'red'); ?>
+</section>
+<section class="panel">
+    <div class="panel-header"><h3>Teaching workflow</h3></div>
+    <div class="exam-grid">
+        <article class="exam-card"><span class="badge">1</span><h3>Review subjects</h3><p>View subjects available for your examinations.</p><a class="button" href="subjects.php">View subjects</a></article>
+        <article class="exam-card"><span class="badge">2</span><h3>Schedule an exam</h3><p>Set department, major, subject, date, shift, and duration.</p><a class="button" href="exam.php">Manage exams</a></article>
+        <article class="exam-card"><span class="badge">3</span><h3>Build questions</h3><p>Add true/false, multiple-choice, and short-answer questions.</p><a class="button" href="exam.php">Add questions</a></article>
     </div>
-    <ul class="nav-links">
-      <li>
-        <a href="#">
-          <i class='bx bx-grid-alt' ></i>
-          <span class="link_name">Dashboard</span>
-        </a>
-        <ul class="sub-menu blank">
-          <li><a class="link_name" href="#">Category</a></li>
-        </ul>
-      </li>
-
-      <li>
-        <div class="iocn-link">
-          <a href="#">
-            <i class='bx bx-book-alt' ></i>
-            <span class="link_name">Exam</span>
-          </a>
-          <i class='bx bxs-chevron-down arrow' ></i>
-        </div>
-        <ul class="sub-menu">
-          <li><a class="link_name" href="#">Exam</a></li>
-          <li><a href="../../teacher/page/exam.php">Manage Exam</a></li>
-          <li><a href="#">Quiz & Exam</a></li>
-        </ul>
-      </li>
-
-      <li>
-        <div class="iocn-link">
-          <a href="#">
-            <i class='bx bx-pie-chart-alt-2' ></i>
-            <span class="link_name">Examinee</span>
-          </a>
-          <i class='bx bxs-chevron-down arrow' ></i>
-        </div>
-        <ul class="sub-menu">
-          <li><a class="link_name" href="#">Examinee</a></li>
-          <li><a href="#">Rank</a></li>
-          <li><a href="#">Result</a></li>
-        </ul>
-      </li>
-      
-      <li>
-        <div class="iocn-link">
-          <a href="#">
-            <i class='bx bx-cog' ></i>
-            <span class="link_name">Setting</span>
-          </a>
-          <i class='bx bxs-chevron-down arrow' ></i>
-        </div>
-        <ul class="sub-menu">
-          <li><a class="link_name" href="#">Setting</a></li>
-          <li><a href="#">Change Profile</a></li>
-          <li><a href="#">Change Password</a></li>
-          <li><a href="#">Change Name</a></li>
-        </ul>
-      </li>
-
-      <li>
-        <a href="#">
-          <i class='bx bx-arrow-from-left'></i>
-          <span class="link_name">Logout</span>
-        </a>
-        <ul class="sub-menu blank">
-          <li><a class="link_name" href="#">Logout</a></li>
-        </ul>
-      </li>
-       
-</ul>
-  </div>
-  <section class="home-section" >
-    <div class="home-content">
-      <i class='bx bx-menu'></i>
-
-      <?php
-
-      ?>
-
-    </div>
-  </section>
- 
-  <script src="../../Assets/JS/slidebar.js"></script>
-</body>
-</html>
+</section>
+<?php ui_page_end(); ?>

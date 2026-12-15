@@ -1,180 +1,59 @@
-<?php include '../../Admin/page/dashboard.php'; ?>
- <section class="home-section">
-    <div class="ms-5 mt-5">
-        <h2>Manage Course Lists</h2>
-        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#myModal1"><i class='bx bx-plus-medical'></i>Add course</button>
-    </div>
- 
+<?php
+require_once __DIR__ . '/../../db/connection.php';
+require_once __DIR__ . '/../../config/ui.php';
+require_role('Admin');
 
-        <!-- Modal For Add Course -->
-    <div class="modal fade" id="myModal1">
-        <div class="modal-dialog">
-            <div class="modal-content">
+$message = '';
+$error = '';
 
-            <!-- Modal Header -->
-            <div class="modal-header">
-                <h4 class="modal-title">Add Course</h4>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-
-            <!-- Modal body -->
-            <div class="modal-body">
-                
-                    <form action="../../Admin/page/course.php" class="addcourse" id="addCourseFrm" method="post">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <label>Course</label>
-                                <input name="course_name" id="course_name" class="form-control" placeholder="Input Course" required="" autocomplete="off">
-                            </div>
-
-                            <div class="form-group">
-                                <label>Course</label>
-                                <input name="course_code" id="course_code" class="form-control" placeholder="Input Course Code" required="" autocomplete="off">
-                            </div>
-                        </div>
-                    
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
-                            <button type="submit" name="addcoursebtn" class="btn btn-primary">Add Now</button>
-                        </div>
-                    </form>
-                    
-            </div>
-
-            </div>
-        </div>
-    </div>
-
-<?php 
-if (isset($_POST['addcoursebtn'])) {
-    $course_name = trim($_POST['course_name']);
-    $course_code = (int) $_POST['course_code'];
-
-    $statement = $conn->prepare(
-        'INSERT INTO tbl_addcourse (course_name, course_code) VALUES (:course_name, :course_code)'
-    );
-    if ($statement->execute(['course_name' => $course_name, 'course_code' => $course_code])) {
-        echo"
-        <script>
-            Swal.fire({
-            title: 'Done!',
-            text: 'Successfully added course',
-            icon: 'success',
-            confirmButtonColor: '#3085d6',
-            confirmButtonText: 'OK'
-            });
-        </script>
-
-        ";
-        }
-         
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_course'])) {
+    $name = trim((string) ($_POST['course_name'] ?? ''));
+    $code = (int) ($_POST['course_code'] ?? 0);
+    if ($name === '' || $code < 1) {
+        $error = 'Course name and a valid numeric code are required.';
+    } else {
+        $statement = $conn->prepare('INSERT INTO tbl_addcourse (course_name, course_code) VALUES (:name, :code)');
+        $statement->execute(['name' => $name, 'code' => $code]);
+        $message = 'Course added successfully.';
+    }
 }
+
+$courses = $conn->query('SELECT * FROM tbl_addcourse ORDER BY course_id DESC')->fetchAll();
+
+ui_page_start('Legacy courses', 'Admin', 'subjects');
 ?>
-<!-- ====end modal======= -->
-
-<!-- ==retrieve course==== -->
-        <table class="table">
-                <thead>
-                    <tr>
-                        <th>Course ID</th>
-                        <th>Course Name</th>
-                        <th>Course Create</th>
-                        <th>Course Code</th>
-                    </tr> 
-                </thead>
-                <tbody>
-                    <?php
-                     
-                        $sql = "SELECT course_id,course_name,course_time_create,course_code FROM tbl_addcourse";
-                        $query = $conn->query($sql);
-                        while($data = $query->fetch()){
-                            $_SESSION['course_id'] = $data['course_id'];
-                            $_SESSION['course_name'] = $data['course_name'];
-                            $_SESSION['course_time_create'] = $data['course_time_create'];
-                            echo "<tr>
-                            <td>$data[course_id]</td>
-                            <td>$data[course_name]</td>
-                            <td>$data[course_time_create]</td>
-                 
-                            <td>
-                            <button class='btn btn-primary' data-bs-toggle='modal' data-bs-target='#modal_update'>Update</button>
-                             
-
-                            <!-- ===modal update course=== -->
-                                <!-- Modal For Add Course -->
-                            <div class='modal fade' id='modal_update'>
-                                <div class='modal-dialog'>
-                                    <div class='modal-content'>
-
-                                        <div class='modal-header'>
-                                            <h4 class='modal-title'>Update Course</h4>
-                                            <button type='button' class='btn-close' data-bs-dismiss='modal'></button>
-                                        </div>
-
-                                        <div class='modal-body'>
-                                            
-                                                <form action='../../Admin/page/course.php' class='updatecourse' id='updateCourseFrm' method='post'>
-
-                                                            <div class='col-md-12'>
-                                                                <div class='form-group'>
-                                                                    <label>Course</label>
-                                                                    <input name='course_name' id='course_name' class='form-control' placeholder='Input Course' required autocomplete='off'>
-                                                                </div>
-
-                                                                <div class='form-group'>
-                                                                    <label>Course</label>
-                                                                    <input name='course_code' id='course_code' class='form-control' placeholder='Input Course Code' required autocomplete='off'>
-                                                                </div>
-                                                            </div>
-                                                        
-                                                        <div class='modal-footer'>
-                                                            <button type='button' class='btn btn-danger' data-bs-dismiss='modal'>Close</button>
-                                                            <button type='submit' name='update_coursebtn' class='btn btn-primary'><a class='all_a text-white' href='../../Admin/page/deleted_course.php?course_id=$data[course_id]'>Update Now</button>
-                                                        </div>
-                                                </form>
-                                        </div>
-                                    </div>    
-                                </div>
-                            </div>
-                       
-                            </td> 
-
-                            <td>
-                            <button class='btn btn-danger' data-bs-toggle='modal' data-bs-target='#modal_delete'>DELETE</button>
-                            <!-- ==modal deleted course=== -->
-                                <!-- Modal -->
-                                  <!-- Modal For Add Course -->
-                                <div class='modal fade' id='modal_delete'>
-                                    <div class='modal-dialog'>
-                                        <div class='modal-content'>
-
-                                            <!-- Modal Header -->
-                                            <div class='modal-header'>
-                                                <h4 class='modal-title'>Delete Course</h4>
-                                                <button type='button' class='btn-close' data-bs-dismiss='modal'></button>
-                                            </div>
-
-                                            <div class='modal-body'>
-                                                Are you sure that you want to delete? 
-                                            </div>
-
-                                            <div class='modal-footer'>
-                                                <button type='button' class='btn btn-danger' data-bs-dismiss='modal'>Close</button>
-                                                <button type='button' class='btn btn-warning'><a class='all_a' href='../../Admin/page/deleted_course.php?course_id=$data[course_id]'>Yes</button>
-                                            </div>
-                                         
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </td>
-                            </tr>";
-                            
-                        }
-                    ?>
-                </tbody>
-        </table>
+<section class="page-heading">
+    <div><h2>Course compatibility list</h2><p>Legacy course records remain available during migration.</p></div>
+    <a class="button" href="subjects.php">Use subjects</a>
 </section>
-
-
- 
+<?php if ($message !== '') echo ui_alert($message); ?>
+<?php if ($error !== '') echo ui_alert($error, 'error'); ?>
+<section class="panel">
+    <div class="panel-header"><h3>Add legacy course</h3></div>
+    <form method="post">
+        <div class="form-grid">
+            <div class="field"><label for="course-name">Course name</label><input id="course-name" name="course_name" required></div>
+            <div class="field"><label for="course-code">Course code</label><input id="course-code" name="course_code" type="number" min="1" required></div>
+        </div>
+        <div class="form-actions"><button class="button" name="add_course" type="submit">Add course</button></div>
+    </form>
+</section>
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Code</th><th>Created</th></tr></thead>
+            <tbody>
+            <?php foreach ($courses as $course): ?>
+                <tr>
+                    <td><?php echo (int) $course['course_id']; ?></td>
+                    <td><strong><?php echo ui_escape($course['course_name']); ?></strong></td>
+                    <td><?php echo (int) $course['course_code']; ?></td>
+                    <td><?php echo ui_escape($course['course_time_create']); ?></td>
+                </tr>
+            <?php endforeach; ?>
+            <?php if (!$courses): ?><tr><td colspan="4"><div class="empty-state">No legacy courses exist.</div></td></tr><?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+<?php ui_page_end(); ?>

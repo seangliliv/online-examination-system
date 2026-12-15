@@ -1,11 +1,13 @@
-# Student Online Testing System
+# Online Examination System
 
-A PHP and PostgreSQL application for student, teacher, and administrator accounts, courses, and quizzes.
+A PHP and PostgreSQL examination portal for administrators, teachers, and students. The interface follows the modern dashboard style of the reference project while keeping this application deployable as a plain PHP container on Render.
 
 ## Project layout
 
 - `config/` — application bootstrap and runtime configuration
-- `db/` — database connection compatibility include and clean schema
+- `db/` — PostgreSQL connection include and complete schema
+- `config/ui.php` — shared responsive portal layout helpers
+- `Assets/Style/app.css` — shared portal and authentication UI
 - `login/` — registration and login
 - `Admin/`, `student/`, `teacher/` — role-specific pages
 - `Client/`, `Assets/`, `images/` — public landing page and static assets
@@ -57,9 +59,19 @@ docker run --rm -p 10000:10000 \
 
 Public registration only allows Teacher and Student roles. Never set an administrator password in source code or commit it.
 
+## Features
+
+- Administrator dashboard with department, major, subject, teacher, and student management
+- Teacher dashboard with subject visibility, examination scheduling, question authoring, enrollment review, and results
+- Student dashboard with subject access codes, published examinations, attempts, grading, and result history
+- True/false, multiple-choice, and short-answer questions
+- PostgreSQL/Supabase persistence with parameterized PDO queries
+
+After importing `db/schema.sql`, create at least one department, major, and subject from the administrator portal. Teachers can then schedule examinations and publish them for enrolled students.
+
 ## Security and existing data
 
-- Database access uses environment variables and parameterized queries for authentication.
+- Database access uses environment variables and parameterized PDO queries.
 - Passwords are stored as PHP password hashes; sessions use HTTP-only, SameSite cookies and regenerate their ID after authentication.
 - The database/configuration directories, sample quiz pages, SQL files, and directory listings are blocked from web access.
 - The previous SQL dump contained plaintext passwords and sample account data. It has been removed from the working tree; rotate any credentials that were in that dump, especially if this repository was public. Existing plaintext-password accounts will not work with the new login code. For a live database, back it up and perform a deliberate password-reset migration before deploying; do not import the old dump into production.

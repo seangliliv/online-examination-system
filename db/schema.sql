@@ -6,6 +6,13 @@ CREATE TABLE tbl_register (
     type VARCHAR(20) NOT NULL
 );
 
+ALTER TABLE tbl_register
+    ADD COLUMN IF NOT EXISTS id_card VARCHAR(50),
+    ADD COLUMN IF NOT EXISTS phone VARCHAR(30),
+    ADD COLUMN IF NOT EXISTS gender VARCHAR(20),
+    ADD COLUMN IF NOT EXISTS date_of_birth DATE,
+    ADD COLUMN IF NOT EXISTS place_of_birth VARCHAR(100);
+
 CREATE TABLE tbl_addcourse (
     course_id BIGSERIAL PRIMARY KEY,
     course_name VARCHAR(50) NOT NULL,
@@ -62,3 +69,91 @@ CREATE TABLE tbl_true_fasle (
     teacher_id BIGINT NOT NULL,
     score INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TABLE departments (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    description TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE majors (
+    id BIGSERIAL PRIMARY KEY,
+    department_id BIGINT NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (department_id, name)
+);
+
+CREATE TABLE subjects (
+    id BIGSERIAL PRIMARY KEY,
+    major_id BIGINT NOT NULL REFERENCES majors(id) ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    access_code VARCHAR(20) NOT NULL UNIQUE,
+    description TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (major_id, name)
+);
+
+CREATE TABLE exams (
+    id BIGSERIAL PRIMARY KEY,
+    department_id BIGINT NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
+    major_id BIGINT NOT NULL REFERENCES majors(id) ON DELETE CASCADE,
+    subject_id BIGINT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+    teacher_id BIGINT NOT NULL REFERENCES tbl_register(id) ON DELETE CASCADE,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    shift VARCHAR(20) NOT NULL CHECK (shift IN ('Morning', 'Afternoon', 'Evening', 'Weekend')),
+    duration_minutes INTEGER NOT NULL CHECK (duration_minutes > 0),
+    exam_date DATE NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'Draft' CHECK (status IN ('Draft', 'Published', 'Closed')),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE exam_questions (
+    id BIGSERIAL PRIMARY KEY,
+    exam_id BIGINT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+    question_type VARCHAR(20) NOT NULL CHECK (question_type IN ('True/False', 'Multiple Choice', 'Short Answer')),
+    question_text TEXT NOT NULL,
+    options JSONB NOT NULL DEFAULT '[]'::JSONB,
+    correct_answer TEXT NOT NULL,
+    score INTEGER NOT NULL CHECK (score > 0)
+);
+
+CREATE TABLE subject_enrollments (
+    id BIGSERIAL PRIMARY KEY,
+    subject_id BIGINT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES tbl_register(id) ON DELETE CASCADE,
+    joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (subject_id, student_id)
+);
+
+CREATE TABLE exam_attempts (
+    id BIGSERIAL PRIMARY KEY,
+    exam_id BIGINT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+    student_id BIGINT NOT NULL REFERENCES tbl_register(id) ON DELETE CASCADE,
+    started_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    submitted_at TIMESTAMP,
+    score NUMERIC(8, 2),
+    max_score NUMERIC(8, 2),
+    status VARCHAR(20) NOT NULL DEFAULT 'In Progress' CHECK (status IN ('In Progress', 'Submitted')),
+    UNIQUE (exam_id, student_id)
+);
+
+CREATE TABLE exam_answers (
+    id BIGSERIAL PRIMARY KEY,
+    attempt_id BIGINT NOT NULL REFERENCES exam_attempts(id) ON DELETE CASCADE,
+    question_id BIGINT NOT NULL REFERENCES exam_questions(id) ON DELETE CASCADE,
+    answer TEXT NOT NULL,
+    is_correct BOOLEAN NOT NULL DEFAULT FALSE,
+    points NUMERIC(8, 2) NOT NULL DEFAULT 0,
+    UNIQUE (attempt_id, question_id)
+);
+
+CREATE INDEX idx_majors_department_id ON majors(department_id);
+CREATE INDEX idx_subjects_major_id ON subjects(major_id);
+CREATE INDEX idx_exams_teacher_id ON exams(teacher_id);
+CREATE INDEX idx_exams_subject_id ON exams(subject_id);
+CREATE INDEX idx_exam_questions_exam_id ON exam_questions(exam_id);
+CREATE INDEX idx_exam_attempts_student_id ON exam_attempts(student_id);
