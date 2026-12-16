@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../db/connection.php';
 require_once __DIR__ . '/../../config/ui.php';
 require_role('Admin');
 
-$students = $conn->query(
+$students = $conn->prepare(
     'SELECT id, name, email, id_card, phone, gender, date_of_birth, place_of_birth
      FROM tbl_register WHERE role = :role ORDER BY name'
 );
